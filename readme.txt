@@ -127,6 +127,7 @@ Security and alignment fixes. Left and right aligned icons no longer float, so c
 * A linked icon always gets a name for screen readers (aria-label), and you can type it right in the link popup.
 * An empty or zero size no longer makes the icon disappear.
 * The block name, description and search keywords are translated again.
+* The icon search also finds seven icons by their second WordPress name (for example `post-trash` finds `trash`, `format-links` finds `admin-links`). Existing icon names did not change, so nothing moves on your pages.
 * Lighter: the icon data loads only in the block editor, not on every page view. The icon picker is snappier too.
 * Under the hood: block API version 3, editor texts are translated in PHP, and the icon box now sits in an outer `div.rsdsb-dashicon-wrapper` (check your custom CSS if it targets the block).
 * Requires WordPress 6.6 or newer.

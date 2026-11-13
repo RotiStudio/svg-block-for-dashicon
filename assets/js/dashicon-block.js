@@ -28,8 +28,26 @@
 
 	// Translated strings and icon paths are printed by PHP right before this script.
 	const i18n = window.rsdsbI18n || {};
-	const paths = ( window.rsdsbDashiconData || {} ).paths || {};
+	const iconData = window.rsdsbDashiconData || {};
+	const paths = iconData.paths || {};
+	// Second names from WordPress core: core name => name used by this plugin.
+	const aliases = iconData.aliases || {};
 	const iconNames = Object.keys( paths );
+
+	// Text the picker search runs on: the icon name plus its core second names.
+	const searchText = {};
+	iconNames.forEach( function ( iconName ) {
+		searchText[ iconName ] = iconName;
+	} );
+	Object.keys( aliases ).forEach( function ( alias ) {
+		if ( searchText[ aliases[ alias ] ] ) {
+			searchText[ aliases[ alias ] ] += ' ' + alias;
+		}
+	} );
+
+	function resolveIconName( iconName ) {
+		return aliases[ iconName ] || iconName;
+	}
 
 	const DEFAULT_ICON = 'admin-home';
 	const DEFAULT_SIZE = 20;
@@ -107,7 +125,10 @@
 				props
 			),
 			el( 'path', {
-				d: paths[ iconName ] || paths[ DEFAULT_ICON ] || '',
+				d:
+					paths[ resolveIconName( iconName ) ] ||
+					paths[ DEFAULT_ICON ] ||
+					'',
 				fill: 'currentColor',
 			} )
 		);
@@ -123,7 +144,7 @@
 				const term = searchTerm.toLowerCase();
 				return term
 					? iconNames.filter( function ( iconName ) {
-							return -1 !== iconName.indexOf( term );
+							return -1 !== searchText[ iconName ].indexOf( term );
 					  } )
 					: iconNames;
 			},
@@ -154,7 +175,7 @@
 					},
 				},
 				filteredIcons.map( function ( iconName ) {
-					const isSelected = iconName === value;
+					const isSelected = iconName === resolveIconName( value );
 					return el(
 						'button',
 						{

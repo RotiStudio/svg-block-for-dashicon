@@ -72,7 +72,12 @@ add_action( 'init', 'rsdsb_register_dashicons_svg_block', 10 );
 function rsdsb_add_editor_script_data() {
 	wp_add_inline_script(
 		'rsdsb-dashicons-svg-block-editor',
-		'var rsdsbDashiconData = ' . wp_json_encode( array( 'paths' => rsdsb_get_dashicon_svg_paths() ) ) . ';'
+		'var rsdsbDashiconData = ' . wp_json_encode(
+			array(
+				'paths'   => rsdsb_get_dashicon_svg_paths(),
+				'aliases' => rsdsb_get_dashicon_aliases(),
+			)
+		) . ';'
 			. 'var rsdsbI18n = ' . wp_json_encode( rsdsb_get_editor_strings() ) . ';',
 		'before'
 	);
@@ -202,7 +207,7 @@ function rsdsb_wrap_icon_in_link( $svg_html, $attributes, $icon ) {
  */
 function rsdsb_render_dashicon_block( $attributes ) {
 	$rsdsb_paths = rsdsb_get_dashicon_svg_paths();
-	$rsdsb_icon  = sanitize_key( $attributes['icon'] );
+	$rsdsb_icon  = rsdsb_resolve_dashicon_name( sanitize_key( $attributes['icon'] ) );
 
 	if ( ! isset( $rsdsb_paths[ $rsdsb_icon ] ) ) {
 		$rsdsb_icon = 'admin-home';
@@ -277,4 +282,37 @@ function rsdsb_get_dashicon_svg_paths() {
 	}
 
 	return $rsdsb_paths;
+}
+
+/**
+ * Get the second names WordPress core uses for icons this plugin has under another name.
+ *
+ * Core's dashicons.css gives some glyphs two class names. The plugin's own
+ * names stay as they are, because saved blocks store them; the core names
+ * are only accepted in addition.
+ *
+ * @return array<string,string> Core icon name => plugin icon name.
+ */
+function rsdsb_get_dashicon_aliases() {
+	return array(
+		'editor-distractionfree' => 'editor-expand',
+		'exerpt-view'            => 'excerpt-view',
+		'format-links'           => 'admin-links',
+		'format-standard'        => 'admin-post',
+		'post-trash'             => 'trash',
+		'share1'                 => 'share',
+		'welcome-edit-page'      => 'welcome-write-blog',
+	);
+}
+
+/**
+ * Translate a core second name to the plugin's icon name.
+ *
+ * @param string $icon Icon name.
+ * @return string The plugin's name for the icon, or the given name when it is not an alias.
+ */
+function rsdsb_resolve_dashicon_name( $icon ) {
+	$rsdsb_aliases = rsdsb_get_dashicon_aliases();
+
+	return isset( $rsdsb_aliases[ $icon ] ) ? $rsdsb_aliases[ $icon ] : $icon;
 }
