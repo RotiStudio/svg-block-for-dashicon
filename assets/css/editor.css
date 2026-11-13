@@ -2,7 +2,7 @@
  * Editor-specific styles for Dashicons SVG Block.
  *
  * Visual styles (background, gradient, padding, margin, border-radius) are
- * applied to the inner .rsdsb-inner-wrapper div via JavaScript with !important.
+ * applied to the inner wrapper div via JavaScript with !important.
  * The outer editor wrapper must be stripped of duplicated visual styles.
  */
 
@@ -15,12 +15,7 @@
 	max-width: var(--wp--style--global--content-size) !important;
 }
 
-[data-type="rsdsb/dashicon"].has-background {
-	background: none !important;
-	background-color: transparent !important;
-	background-image: none !important;
-}
-
+/* Higher specificity than the theme preset classes inside .editor-styles-wrapper. */
 [data-type="rsdsb/dashicon"][class*="has-"][class*="-background-color"] {
 	background: none !important;
 	background-color: transparent !important;
@@ -29,4 +24,93 @@
 [data-type="rsdsb/dashicon"][class*="has-"][class*="-gradient-background"] {
 	background: none !important;
 	background-image: none !important;
+}
+
+/* Icon picker (block inspector). */
+.rsdsb-icon-picker__search {
+	margin-bottom: 12px;
+}
+
+.rsdsb-icon-picker__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+	gap: 8px;
+	max-height: 220px;
+	overflow-y: auto;
+	padding: 8px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	background-color: #fff;
+}
+
+.rsdsb-icon-picker__button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	padding: 8px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	background-color: #fff;
+	color: inherit;
+	cursor: pointer;
+	transition: border-color 0.2s, background-color 0.2s;
+}
+
+.rsdsb-icon-picker__button:hover,
+.rsdsb-icon-picker__button:focus-visible {
+	border-color: #2271b1;
+	background-color: #f6f7f7;
+}
+
+.rsdsb-icon-picker__button.is-selected {
+	border-color: #2271b1;
+	background-color: #f0f6fc;
+	box-shadow: inset 0 0 0 1px #2271b1;
+}
+
+.rsdsb-icon-picker__button svg {
+	display: block;
+}
+
+/* Size control (block inspector). */
+.rsdsb-size-control__range {
+	width: 100%;
+	margin-bottom: 12px;
+}
+
+.rsdsb-size-control__row {
+	display: flex;
+	align-items: center;
+	margin-bottom: 16px;
+	border: 1px solid #757575;
+	border-radius: 2px;
+	background-color: #fff;
+}
+
+.rsdsb-size-control__row .rsdsb-size-control__number,
+.rsdsb-size-control__row .rsdsb-size-control__unit {
+	min-height: 30px;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+	font-size: 13px;
+	background-color: transparent;
+}
+
+.rsdsb-size-control__row .rsdsb-size-control__number {
+	flex: 1;
+	width: 100%;
+	padding: 6px 8px;
+}
+
+.rsdsb-size-control__row .rsdsb-size-control__unit {
+	padding: 6px 22px 6px 8px;
+	border-left: 1px solid #ddd;
+	cursor: pointer;
+}
+
+/* Link label field under the link popover. */
+.rsdsb-link-popover__label {
+	padding: 0 16px 16px;
 }

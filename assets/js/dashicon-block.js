@@ -1,22 +1,20 @@
-(function () {
+( function () {
 	const { registerBlockType } = wp.blocks;
-	const { __ } = wp.i18n;
-	const { Fragment, createElement: el, useState, useRef, useEffect } = wp.element;
 	const {
-		InspectorControls,
-		BlockControls,
-		useBlockProps,
-		__experimentalLinkControl: LinkControl,
-	} = wp.blockEditor;
+		Fragment,
+		createElement: el,
+		memo,
+		useCallback,
+		useEffect,
+		useMemo,
+		useRef,
+		useState,
+	} = wp.element;
+	const { InspectorControls, BlockControls, useBlockProps } = wp.blockEditor;
+	// Stable since WordPress 6.8; reading the experimental name there logs a deprecation.
+	const LinkControl =
+		wp.blockEditor.LinkControl || wp.blockEditor.__experimentalLinkControl;
 	const { SVG, Path } = wp.primitives;
-
-	const linkIcon = el(
-		SVG,
-		{ xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 24 24' },
-		el( Path, {
-			d: 'M10 17.389H8.444A5.194 5.194 0 1 1 8.444 7H10v1.5H8.444a3.694 3.694 0 0 0 0 7.389H10v1.5ZM14 7h1.556a5.194 5.194 0 0 1 0 10.39H14v-1.5h1.556a3.694 3.694 0 0 0 0-7.39H14V7Zm-4.5 6h5v-1.5h-5V13Z',
-		} )
-	);
 	const {
 		PanelBody,
 		TextControl,
@@ -28,10 +26,22 @@
 		BaseControl,
 	} = wp.components;
 
-	function getPaths() {
-		const data = window.rsdsbDashiconData || {};
-		return data.paths || {};
-	}
+	// Translated strings and icon paths are printed by PHP right before this script.
+	const i18n = window.rsdsbI18n || {};
+	const paths = ( window.rsdsbDashiconData || {} ).paths || {};
+	const iconNames = Object.keys( paths );
+
+	const DEFAULT_ICON = 'admin-home';
+	const DEFAULT_SIZE = 20;
+	const SIZE_UNITS = [ 'px', '%', 'em', 'rem', 'vw', 'vh' ];
+
+	const linkIcon = el(
+		SVG,
+		{ xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 24 24' },
+		el( Path, {
+			d: 'M10 17.389H8.444A5.194 5.194 0 1 1 8.444 7H10v1.5H8.444a3.694 3.694 0 0 0 0 7.389H10v1.5ZM14 7h1.556a5.194 5.194 0 0 1 0 10.39H14v-1.5h1.556a3.694 3.694 0 0 0 0-7.39H14V7Zm-4.5 6h5v-1.5h-5V13Z',
+		} )
+	);
 
 	const wrapperStyleKeys = [
 		'backgroundColor',
@@ -52,313 +62,206 @@
 		'borderBottomRightRadius',
 	];
 
+	// Same rule as the PHP render: a whole number of at least 1, otherwise the default.
+	function normalizeSize( value ) {
+		const size = Math.abs( parseInt( value, 10 ) );
+		return size >= 1 ? size : DEFAULT_SIZE;
+	}
+
+	// Preset slugs end up in a CSS variable name, so keep only safe characters.
+	function presetVar( type, slug ) {
+		return (
+			'var(--wp--preset--' +
+			type +
+			'--' +
+			String( slug ).replace( /[^A-Za-z0-9_-]/g, '' ) +
+			')'
+		);
+	}
+
 	function splitStyles( allStyles ) {
 		const svgOnly = {};
 		const wrapperOnly = {};
 
-		if ( allStyles ) {
-			for ( var key in allStyles ) {
-				if ( -1 !== wrapperStyleKeys.indexOf( key ) ) {
-					wrapperOnly[ key ] = allStyles[ key ];
-				} else {
-					svgOnly[ key ] = allStyles[ key ];
-				}
+		Object.keys( allStyles || {} ).forEach( function ( key ) {
+			if ( -1 !== wrapperStyleKeys.indexOf( key ) ) {
+				wrapperOnly[ key ] = allStyles[ key ];
+			} else {
+				svgOnly[ key ] = allStyles[ key ];
 			}
-		}
+		} );
 
 		return { svgOnly, wrapperOnly };
 	}
 
-	function renderSvg( iconName, size, sizeUnit, svgExtraStyles ) {
-		const paths = getPaths();
-		const pathData = paths[ iconName ] || paths[ 'admin-home' ] || '';
-
-		const sizeValue = size + ( sizeUnit || 'px' );
-
-		const style = {
-			width: sizeValue,
-			height: sizeValue,
-			display: 'inline-block',
-			verticalAlign: 'middle',
-		};
-
-		if ( svgExtraStyles ) {
-			for ( var key in svgExtraStyles ) {
-				style[ key ] = svgExtraStyles[ key ];
-			}
-		}
-
+	function renderSvg( iconName, props ) {
 		return el(
 			'svg',
-			{
-				xmlns: 'http://www.w3.org/2000/svg',
-				viewBox: '0 0 20 20',
-				className: 'rsdsb-svg-dashicon',
-				style,
-				'aria-hidden': true,
-				focusable: 'false',
-			},
-			el( 'path', { d: pathData, fill: 'currentColor' } )
+			Object.assign(
+				{
+					xmlns: 'http://www.w3.org/2000/svg',
+					viewBox: '0 0 20 20',
+					'aria-hidden': true,
+					focusable: 'false',
+				},
+				props
+			),
+			el( 'path', {
+				d: paths[ iconName ] || paths[ DEFAULT_ICON ] || '',
+				fill: 'currentColor',
+			} )
 		);
 	}
 
-	// Custom Icon Picker Component with thumbnails and search.
-	function IconPickerControl(props) {
+	// Icon picker with thumbnails and search. Memoized: it renders every icon.
+	const IconPickerControl = memo( function ( props ) {
 		const { label, value, onChange } = props;
-		const [searchTerm, setSearchTerm] = useState('');
-		const paths = getPaths();
-		const allIcons = Object.keys(paths);
+		const [ searchTerm, setSearchTerm ] = useState( '' );
 
-		const filteredIcons = searchTerm
-			? allIcons.filter(function (iconName) {
-					return (
-						-1 !==
-						iconName.toLowerCase().indexOf(searchTerm.toLowerCase())
-					);
-				})
-			: allIcons;
+		const filteredIcons = useMemo(
+			function () {
+				const term = searchTerm.toLowerCase();
+				return term
+					? iconNames.filter( function ( iconName ) {
+							return -1 !== iconName.indexOf( term );
+					  } )
+					: iconNames;
+			},
+			[ searchTerm ]
+		);
 
 		return el(
 			BaseControl,
-			{
-				label,
-				className: 'rsdsb-icon-picker',
+			{ label, __nextHasNoMarginBottom: true },
+			el( TextControl, {
+				className: 'rsdsb-icon-picker__search',
+				placeholder: i18n.searchIcons,
+				'aria-label': i18n.searchIcons,
+				value: searchTerm,
+				onChange: setSearchTerm,
 				__nextHasNoMarginBottom: true,
-			},
-			el(
-				'div',
-				{ style: { marginBottom: '12px' } },
-				el(TextControl, {
-					placeholder: __('Search icons…', 'svg-block-for-dashicon-rotistudio'),
-					value: searchTerm,
-					onChange: setSearchTerm,
-					__nextHasNoMarginBottom: true,
-					__next40pxDefaultSize: true,
-				})
-			),
+				__next40pxDefaultSize: true,
+			} ),
 			el(
 				'div',
 				{
-					style: {
-						display: 'grid',
-						gridTemplateColumns: 'repeat(auto-fill, minmax(40px, 1fr))',
-						gap: '8px',
-						maxHeight: '220px',
-						overflowY: 'auto',
-						padding: '8px',
-						border: '1px solid #ddd',
-						borderRadius: '4px',
-						backgroundColor: '#fff',
+					className: 'rsdsb-icon-picker__grid',
+					onClick( event ) {
+						const button = event.target.closest( 'button[data-icon]' );
+						if ( button ) {
+							onChange( button.getAttribute( 'data-icon' ) );
+						}
 					},
 				},
-				filteredIcons.map(function (iconName) {
+				filteredIcons.map( function ( iconName ) {
 					const isSelected = iconName === value;
 					return el(
 						'button',
 						{
 							key: iconName,
 							type: 'button',
-							onClick() {
-								onChange(iconName);
-							},
+							className:
+								'rsdsb-icon-picker__button' +
+								( isSelected ? ' is-selected' : '' ),
 							title: iconName,
-							style: {
-								padding: '8px',
-								border: isSelected
-									? '2px solid #2271b1'
-									: '1px solid #ddd',
-								borderRadius: '4px',
-								backgroundColor: isSelected ? '#f0f6fc' : '#fff',
-								cursor: 'pointer',
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								minHeight: '40px',
-								transition: 'all 0.2s',
-							},
-							onMouseEnter(e) {
-								if (!isSelected) {
-									e.currentTarget.style.borderColor =
-										'#2271b1';
-									e.currentTarget.style.backgroundColor =
-										'#f6f7f7';
-								}
-							},
-							onMouseLeave(e) {
-								if (!isSelected) {
-									e.currentTarget.style.borderColor = '#ddd';
-									e.currentTarget.style.backgroundColor =
-										'#fff';
-								}
-							},
+							'aria-label': iconName,
+							'aria-pressed': isSelected,
+							'data-icon': iconName,
 						},
-						el(
-							'svg',
-							{
-								xmlns: 'http://www.w3.org/2000/svg',
-								viewBox: '0 0 20 20',
-								style: {
-									width: '20px',
-									height: '20px',
-									display: 'block',
-								},
-								'aria-hidden': true,
-								focusable: 'false',
-							},
-							el('path', {
-								d: paths[iconName],
-								fill: 'currentColor',
-							})
-						)
+						renderSvg( iconName, { width: 20, height: 20 } )
 					);
-				})
+				} )
 			)
 		);
-	}
+	} );
 
-	// Custom Size Control with range slider and unit selector.
-	function SizeUnitControl(props) {
+	// Size control with a range slider, a number field and a unit selector.
+	function SizeUnitControl( props ) {
 		const { label, value, unit, onChangeValue, onChangeUnit } = props;
+		const size = normalizeSize( value );
+
+		function onChangeSize( event ) {
+			onChangeValue( normalizeSize( event.target.value ) );
+		}
 
 		return el(
 			BaseControl,
-			{
-				label,
-				className: 'rsdsb-size-unit-control',
-				__nextHasNoMarginBottom: true,
-			},
+			{ label, __nextHasNoMarginBottom: true },
+			el( 'input', {
+				type: 'range',
+				className: 'rsdsb-size-control__range',
+				'aria-label': label,
+				value: size,
+				onChange: onChangeSize,
+				min: 1,
+				max: 200,
+				step: 1,
+			} ),
 			el(
 				'div',
-				{ style: { marginBottom: '12px' } },
-				el('input', {
-					type: 'range',
-					value: value || 20,
-					onChange(e) {
-						const newValue = parseFloat(e.target.value) || 20;
-						onChangeValue(newValue);
-					},
-					min: 0,
-					max: 200,
-					step: 1,
-					style: {
-						width: '100%',
-					},
-				})
-			),
-			el(
-				'div',
-				{
-					style: {
-						display: 'flex',
-						alignItems: 'center',
-						position: 'relative',
-						border: '1px solid #757575',
-						borderRadius: '2px',
-						backgroundColor: '#fff',
-					},
-				},
-				el('input', {
+				{ className: 'rsdsb-size-control__row' },
+				el( 'input', {
 					type: 'number',
-					value: value || '',
-					onChange(e) {
-						const newValue = parseFloat(e.target.value) || 0;
-						onChangeValue(newValue);
-					},
-					min: 0,
+					className: 'rsdsb-size-control__number',
+					'aria-label': label,
+					value: size,
+					onChange: onChangeSize,
+					min: 1,
 					step: 1,
-					style: {
-						flex: '1',
-						border: 'none',
-						padding: '6px 8px',
-						fontSize: '13px',
-						outline: 'none',
-						width: '100%',
-					},
-				}),
+				} ),
 				el(
-					'span',
+					'select',
 					{
-						style: {
-							borderLeft: '1px solid #ddd',
-							backgroundColor: '#fff',
+						className: 'rsdsb-size-control__unit',
+						value: unit || 'px',
+						onChange( event ) {
+							onChangeUnit( event.target.value );
 						},
+						'aria-label': i18n.selectUnit,
 					},
-					el(
-						'select',
-						{
-							value: unit || 'px',
-							onChange(e) {
-								onChangeUnit(e.target.value);
-							},
-							'aria-label': __('Select unit', 'svg-block-for-dashicon-rotistudio'),
-							style: {
-								border: 'none',
-								padding: '6px 22px 6px 8px',
-								fontSize: '13px',
-								outline: 'none',
-								cursor: 'pointer',
-								backgroundColor: 'transparent',
-							},
-						},
-						el('option', { value: 'px' }, 'px'),
-						el('option', { value: '%' }, '%'),
-						el('option', { value: 'em' }, 'em'),
-						el('option', { value: 'rem' }, 'rem'),
-						el('option', { value: 'vw' }, 'vw'),
-						el('option', { value: 'vh' }, 'vh')
-					)
+					SIZE_UNITS.map( function ( sizeUnit ) {
+						return el(
+							'option',
+							{ key: sizeUnit, value: sizeUnit },
+							sizeUnit
+						);
+					} )
 				)
 			)
 		);
 	}
 
-	// Alignment Control with ToggleGroupControl.
-	function AlignmentControl(props) {
+	// Alignment control.
+	function AlignmentControl( props ) {
 		const { label, value, onChange } = props;
+		const options = [
+			{ value: 'none', icon: 'no', label: i18n.noAlignment },
+			{ value: 'left', icon: 'align-left', label: i18n.alignLeft },
+			{ value: 'center', icon: 'align-center', label: i18n.alignCenter },
+			{ value: 'right', icon: 'align-right', label: i18n.alignRight },
+		];
 
 		return el(
-			BaseControl,
-			{ label, __nextHasNoMarginBottom: true },
-			el(
-				ToggleGroupControl,
-				{
-					value,
-					onChange,
-					isBlock: true,
-				},
-				el(ToggleGroupControlOption, {
-					value: 'none',
-					label: el('span', {
-						className: 'dashicons dashicons-no',
-						title: __('No alignment', 'svg-block-for-dashicon-rotistudio'),
-					}),
-					'aria-label': __('No alignment', 'svg-block-for-dashicon-rotistudio'),
-				}),
-				el(ToggleGroupControlOption, {
-					value: 'left',
-					label: el('span', {
-						className: 'dashicons dashicons-align-left',
-						title: __('Align left', 'svg-block-for-dashicon-rotistudio'),
-					}),
-					'aria-label': __('Align left', 'svg-block-for-dashicon-rotistudio'),
-				}),
-				el(ToggleGroupControlOption, {
-					value: 'center',
-					label: el('span', {
-						className: 'dashicons dashicons-align-center',
-						title: __('Align center', 'svg-block-for-dashicon-rotistudio'),
-					}),
-					'aria-label': __('Align center', 'svg-block-for-dashicon-rotistudio'),
-				}),
-				el(ToggleGroupControlOption, {
-					value: 'right',
-					label: el('span', {
-						className: 'dashicons dashicons-align-right',
-						title: __('Align right', 'svg-block-for-dashicon-rotistudio'),
-					}),
-					'aria-label': __('Align right', 'svg-block-for-dashicon-rotistudio'),
-				})
-			)
+			ToggleGroupControl,
+			{
+				label,
+				value,
+				onChange,
+				isBlock: true,
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
+			},
+			options.map( function ( option ) {
+				return el( ToggleGroupControlOption, {
+					key: option.value,
+					value: option.value,
+					label: el( 'span', {
+						className: 'dashicons dashicons-' + option.icon,
+						title: option.label,
+					} ),
+					'aria-label': option.label,
+				} );
+			} )
 		);
 	}
 
@@ -371,69 +274,87 @@
 			const [ isLinkOpen, setIsLinkOpen ] = useState( false );
 
 			// eslint-disable-next-line react-hooks/rules-of-hooks -- WP block API requires lowercase 'edit'.
-			const blockProps = useBlockProps( {
-				className:
-					'none' !== attributes.align
-						? 'align' + attributes.align
-						: '',
-			} );
+			const blockProps = useBlockProps();
 
 			// Split WordPress-generated styles: visual ones go to inner wrapper, color to SVG.
-			const wpStyles = blockProps.style || {};
-			const { svgOnly, wrapperOnly } = splitStyles( wpStyles );
+			const { svgOnly, wrapperOnly } = splitStyles( blockProps.style );
 
 			// Outer div: blockProps without visual inline styles (stripped via editor CSS).
 			blockProps.style = {};
 
-			// Inner wrapper styles.
-			const centerStyles =
-				'center' === attributes.align
-					? {
-							marginRight: wrapperOnly.marginRight || 'auto',
-							marginLeft: wrapperOnly.marginLeft || 'auto',
-						}
-					: {};
+			// Align the inner wrapper with auto margins, like the PHP render does.
+			const alignStyles = {};
+			if ( 'center' === attributes.align || 'right' === attributes.align ) {
+				alignStyles.marginLeft = wrapperOnly.marginLeft || 'auto';
+			}
+			if ( 'center' === attributes.align ) {
+				alignStyles.marginRight = wrapperOnly.marginRight || 'auto';
+			}
 
 			const innerStyle = Object.assign(
 				{},
 				wrapperOnly,
 				{ width: 'fit-content', height: 'fit-content', lineHeight: 0 },
-				centerStyles
+				alignStyles
 			);
 
 			// Preset gradient: add as inline value (class-based gradient is stripped from outer div).
 			if ( ! innerStyle.background && attributes.gradient ) {
-				innerStyle.background = 'var(--wp--preset--gradient--' + attributes.gradient + ')';
+				innerStyle.background = presetVar( 'gradient', attributes.gradient );
 			}
 
 			// Preset background color: add as inline value.
 			if ( ! innerStyle.backgroundColor && attributes.backgroundColor ) {
-				innerStyle.backgroundColor = 'var(--wp--preset--color--' + attributes.backgroundColor + ')';
+				innerStyle.backgroundColor = presetVar(
+					'color',
+					attributes.backgroundColor
+				);
 			}
 
-			// Apply inner wrapper styles with !important via DOM API.
 			// eslint-disable-next-line react-hooks/rules-of-hooks -- WP block API requires lowercase 'edit'.
 			const innerRef = useRef( null );
 
+			// Apply inner wrapper styles with !important via the DOM API. Each value is set
+			// on its own, so the browser drops anything that is not valid for that property.
 			// eslint-disable-next-line react-hooks/rules-of-hooks -- WP block API requires lowercase 'edit'.
 			useEffect( function () {
-				var node = innerRef.current;
+				const node = innerRef.current;
 				if ( ! node ) {
 					return;
 				}
-				var cssText = '';
-				for ( var styleKey in innerStyle ) {
-					if ( innerStyle.hasOwnProperty( styleKey ) ) {
-						var cssKey = styleKey.replace( /([A-Z])/g, '-$1' ).toLowerCase();
-						var val = innerStyle[ styleKey ];
-						if ( typeof val === 'number' ) {
-							val = String( val );
-						}
-						cssText += cssKey + ': ' + val + ' !important; ';
-					}
-				}
-				node.style.cssText = cssText;
+				node.style.cssText = '';
+				Object.keys( innerStyle ).forEach( function ( styleKey ) {
+					node.style.setProperty(
+						styleKey.replace( /([A-Z])/g, '-$1' ).toLowerCase(),
+						String( innerStyle[ styleKey ] ),
+						'important'
+					);
+				} );
 			} );
+
+			// eslint-disable-next-line react-hooks/rules-of-hooks -- WP block API requires lowercase 'edit'.
+			const onChangeIcon = useCallback(
+				function ( newIcon ) {
+					setAttributes( { icon: newIcon } );
+				},
+				[ setAttributes ]
+			);
+
+			function linkLabelControl() {
+				return el( TextControl, {
+					label: i18n.linkLabel,
+					help: i18n.linkLabelHelp,
+					value: attributes.linkLabel || '',
+					onChange( newLabel ) {
+						setAttributes( { linkLabel: newLabel } );
+					},
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
+				} );
+			}
+
+			const sizeValue =
+				normalizeSize( attributes.size ) + ( attributes.sizeUnit || 'px' );
 
 			return el(
 				Fragment,
@@ -446,7 +367,7 @@
 						null,
 						el( ToolbarButton, {
 							icon: linkIcon,
-							title: __( 'Link' ),
+							title: i18n.link,
 							onClick() {
 								setIsLinkOpen( ! isLinkOpen );
 							},
@@ -454,93 +375,82 @@
 						} )
 					)
 				),
-				isLinkOpen && el(
-					Popover,
-					{
-						position: 'bottom center',
-						onClose() {
-							setIsLinkOpen( false );
-						},
-						anchor: innerRef.current,
-						focusOnMount: 'firstElement',
-					},
-					el( LinkControl, {
-						value: {
-							url: attributes.linkUrl || '',
-							opensInNewTab: '_blank' === attributes.linkTarget,
-							noFollow: -1 !== ( attributes.linkRel || '' ).indexOf( 'nofollow' ),
-						},
-						settings: [
-							{
-								id: 'opensInNewTab',
-								title: __( 'Open in new tab' ),
+				isLinkOpen &&
+					el(
+						Popover,
+						{
+							placement: 'bottom',
+							onClose() {
+								setIsLinkOpen( false );
 							},
-							{
-								id: 'noFollow',
-								title: __( 'Mark as nofollow' ),
+							anchor: innerRef.current,
+							focusOnMount: 'firstElement',
+						},
+						el( LinkControl, {
+							value: {
+								url: attributes.linkUrl || '',
+								opensInNewTab: '_blank' === attributes.linkTarget,
+								noFollow:
+									-1 !==
+									( attributes.linkRel || '' ).indexOf( 'nofollow' ),
 							},
-						],
-						onChange( nextValue ) {
-							var relParts = [];
-							if ( nextValue.opensInNewTab ) {
-								relParts.push( 'noopener' );
-							}
-							if ( nextValue.noFollow ) {
-								relParts.push( 'nofollow' );
-							}
-							setAttributes( {
-								linkUrl: nextValue.url || '',
-								linkTarget: nextValue.opensInNewTab ? '_blank' : '',
-								linkRel: relParts.length ? relParts.join( ' ' ) : '',
-							} );
-						},
-						onRemove() {
-							setAttributes( {
-								linkUrl: '',
-								linkTarget: '',
-								linkRel: '',
-							} );
-							setIsLinkOpen( false );
-						},
-					} )
-				),
+							settings: [
+								{
+									id: 'opensInNewTab',
+									title: i18n.openInNewTab,
+								},
+								{
+									id: 'noFollow',
+									title: i18n.markAsNofollow,
+								},
+							],
+							onChange( nextValue ) {
+								const relParts = [];
+								if ( nextValue.opensInNewTab ) {
+									relParts.push( 'noopener' );
+								}
+								if ( nextValue.noFollow ) {
+									relParts.push( 'nofollow' );
+								}
+								setAttributes( {
+									linkUrl: nextValue.url || '',
+									linkTarget: nextValue.opensInNewTab ? '_blank' : '',
+									linkRel: relParts.join( ' ' ),
+								} );
+							},
+							onRemove() {
+								setAttributes( {
+									linkUrl: '',
+									linkTarget: '',
+									linkRel: '',
+								} );
+								setIsLinkOpen( false );
+							},
+						} ),
+						// The linked icon needs a name for screen readers, so ask for it here too.
+						!! attributes.linkUrl &&
+							el(
+								'div',
+								{ className: 'rsdsb-link-popover__label' },
+								linkLabelControl()
+							)
+					),
 				el(
 					InspectorControls,
 					null,
 					el(
 						PanelBody,
-						{
-							title: __(
-								'Dashicon settings',
-								'svg-block-for-dashicon-rotistudio'
-							),
-							__nextHasNoMarginBottom: true,
-						},
+						{ title: i18n.dashiconSettings },
 						el( IconPickerControl, {
-							label: __( 'Icon', 'svg-block-for-dashicon-rotistudio' ),
+							label: i18n.icon,
 							value: attributes.icon,
-							onChange( newIcon ) {
-								setAttributes( { icon: newIcon } );
-							},
+							onChange: onChangeIcon,
 						} )
 					),
 					el(
 						PanelBody,
-						{
-							title: __( 'Link settings', 'svg-block-for-dashicon-rotistudio' ),
-							initialOpen: false,
-							__nextHasNoMarginBottom: true,
-						},
-						el( TextControl, {
-							label: __( 'Link label (aria-label)', 'svg-block-for-dashicon-rotistudio' ),
-							help: __( 'Descriptive text for screen readers, e.g. "Go to homepage".', 'svg-block-for-dashicon-rotistudio' ),
-							value: attributes.linkLabel || '',
-							onChange( val ) {
-								setAttributes( { linkLabel: val } );
-							},
-							__nextHasNoMarginBottom: true,
-							__next40pxDefaultSize: true,
-						} )
+						{ title: i18n.linkSettings, initialOpen: false },
+						linkLabelControl()
 					)
 				),
 				el(
@@ -548,13 +458,9 @@
 					{ group: 'styles' },
 					el(
 						PanelBody,
-						{
-							title: __( 'Icon styles', 'svg-block-for-dashicon-rotistudio' ),
-							initialOpen: true,
-							__nextHasNoMarginBottom: true,
-						},
+						{ title: i18n.iconStyles, initialOpen: true },
 						el( SizeUnitControl, {
-							label: __( 'Size', 'svg-block-for-dashicon-rotistudio' ),
+							label: i18n.size,
 							value: attributes.size,
 							unit: attributes.sizeUnit,
 							onChangeValue( newSize ) {
@@ -565,7 +471,7 @@
 							},
 						} ),
 						el( AlignmentControl, {
-							label: __( 'Alignment', 'svg-block-for-dashicon-rotistudio' ),
+							label: i18n.alignment,
 							value: attributes.align,
 							onChange( newAlign ) {
 								setAttributes( { align: newAlign } );
@@ -578,17 +484,19 @@
 					blockProps,
 					el(
 						'div',
-						{
-							ref: innerRef,
-							className: 'rsdsb-inner-wrapper',
-							role: 'presentation',
-						},
-						renderSvg(
-							attributes.icon,
-							attributes.size,
-							attributes.sizeUnit,
-							svgOnly
-						)
+						{ ref: innerRef, role: 'presentation' },
+						renderSvg( attributes.icon, {
+							className: 'rsdsb-svg-dashicon',
+							style: Object.assign(
+								{
+									width: sizeValue,
+									height: sizeValue,
+									display: 'inline-block',
+									verticalAlign: 'middle',
+								},
+								svgOnly
+							),
+						} )
 					)
 				)
 			);
@@ -599,6 +507,4 @@
 			return null;
 		},
 	} );
-})();
-
-
+} )();

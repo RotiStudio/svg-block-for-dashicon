@@ -1,11 +1,10 @@
 <?php
 /**
- * Dashicon SVG path data
+ * Dashicon SVG path data.
  *
- * 334 dashicon SVG path data
- * In a separate file for better maintainability
+ * Returns the 334 icons as an array: icon name => SVG path data (viewBox 0 0 20 20).
  *
- * @return array Icon name => SVG path data
+ * @package SVG_Block_for_Dashicons_by_RotiStudio
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -1,93 +1,42 @@
-# Copyright (C) 2026 RotiSoft
+# Copyright (C) 2026 RotiStudio - Tamas Rottenbacher
 # This file is distributed under the GPLv2 or later.
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: SVG Block for Dashicons by RotiStudio 1.4.0\n"
+"Project-Id-Version: SVG Block for Dashicons 1.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/svg-block-for-dashicon-rotistudio\n"
-"POT-Creation-Date: 2026-02-22 08:53+0100\n"
-"PO-Revision-Date: 2026-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.8\n"
+"POT-Creation-Date: 2026-11-13T19:59:09+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: svg-block-for-dashicon-rotistudio\n"
 
-#: assets/js/dashicon-block.js:1
-msgid "Search icons…"
+#. Plugin Name of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "SVG Block for Dashicons"
 msgstr ""
 
-#: assets/js/dashicon-block.js:1
-msgid "Select unit"
+#. Plugin URI of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "https://rotistudio.hu/bovitmenyek/dashicon-svg-block/"
 msgstr ""
 
-#: assets/js/dashicon-block.js:1
-msgid "No alignment"
+#. Description of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "Adds a native Gutenberg block for inserting 334 WordPress Dashicons as inline SVG - fast, lightweight, and fully customizable."
 msgstr ""
 
-#: assets/js/dashicon-block.js:1
-msgid "Align left"
+#. Author of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "RotiStudio - Tamas Rottenbacher"
 msgstr ""
 
-#: assets/js/dashicon-block.js:1
-msgid "Align center"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Align right"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "SVG block for Dashicon"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Insert a WordPress Dashicon rendered as inline SVG."
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "icon"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "dashicon"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "svg"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Dashicon settings"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Icon"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Icon styles"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Size"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Alignment"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Link settings"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Link label (aria-label)"
-msgstr ""
-
-#: assets/js/dashicon-block.js:1
-msgid "Descriptive text for screen readers, e.g. \"Go to homepage\"."
+#. Author URI of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "https://rotistudio.hu"
 msgstr ""
 
 #: includes/icon-registration.php:47
@@ -96,4 +45,97 @@ msgstr ""
 
 #: includes/icon-registration.php:48
 msgid "WordPress Dashicons as SVG, provided by SVG Block for Dashicons."
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:89
+msgid "Search icons…"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:90
+msgid "Select unit"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:91
+msgid "No alignment"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:92
+msgid "Align left"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:93
+msgid "Align center"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:94
+msgid "Align right"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:95
+msgid "Dashicon settings"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:96
+msgid "Icon"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:97
+msgid "Icon styles"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:98
+msgid "Size"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:99
+msgid "Alignment"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:100
+msgid "Link"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:101
+msgid "Open in new tab"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:102
+msgid "Mark as nofollow"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:103
+msgid "Link settings"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:104
+msgid "Link label (aria-label)"
+msgstr ""
+
+#: svg-block-for-dashicon-rotistudio.php:105
+msgid "Descriptive text for screen readers, e.g. \"Go to homepage\"."
+msgstr ""
+
+#: block.json
+msgctxt "block title"
+msgid "SVG block for Dashicon"
+msgstr ""
+
+#: block.json
+msgctxt "block description"
+msgid "Insert a WordPress Dashicon rendered as inline SVG."
+msgstr ""
+
+#: block.json
+msgctxt "block keyword"
+msgid "icon"
+msgstr ""
+
+#: block.json
+msgctxt "block keyword"
+msgid "dashicon"
+msgstr ""
+
+#: block.json
+msgctxt "block keyword"
+msgid "svg"
 msgstr ""

@@ -2,13 +2,14 @@
 /**
  * Plugin Name: SVG Block for Dashicons
  * Plugin URI: https://rotistudio.hu/bovitmenyek/dashicon-svg-block/
- * Description: Adds a native Gutenberg block for inserting 334 WordPress Dashicons as inline SVG — fast, lightweight, and fully customizable.
- * Version: 1.4.0
- * Requires at least: 5.9
+ * Description: Adds a native Gutenberg block for inserting 334 WordPress Dashicons as inline SVG - fast, lightweight, and fully customizable.
+ * Version: 1.5.0
+ * Requires at least: 6.6
  * Requires PHP: 7.4
  * Author: RotiStudio - Tamas Rottenbacher
  * Author URI: https://rotistudio.hu
  * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: svg-block-for-dashicon-rotistudio
  * Domain Path: /languages
  *
@@ -19,7 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RSDSB_VERSION', '1.4.0' );
 define( 'RSDSB_PATH', plugin_dir_path( __FILE__ ) );
 define( 'RSDSB_URL', plugin_dir_url( __FILE__ ) );
 
@@ -27,46 +27,28 @@ define( 'RSDSB_URL', plugin_dir_url( __FILE__ ) );
 require_once RSDSB_PATH . 'includes/icon-registration.php';
 
 /**
- * Register Dashicons SVG block.
+ * Register the Dashicons SVG block and its editor assets.
  *
  * @return void
  */
 function rsdsb_register_dashicons_svg_block() {
-	$js_rel_path  = 'assets/js/dashicon-block.js';
-	$js_abs_path  = RSDSB_PATH . $js_rel_path;
-	$css_rel_path = 'assets/css/editor.css';
-	$css_abs_path = RSDSB_PATH . $css_rel_path;
+	$rsdsb_js_path  = 'assets/js/dashicon-block.js';
+	$rsdsb_css_path = 'assets/css/editor.css';
 
+	// Loads in the header, so the inline data objects are printed right before it.
 	wp_register_script(
 		'rsdsb-dashicons-svg-block-editor',
-		RSDSB_URL . $js_rel_path,
-		array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-primitives' ),
-		file_exists( $js_abs_path ) ? filemtime( $js_abs_path ) : RSDSB_VERSION,
-		true // Load in footer
+		RSDSB_URL . $rsdsb_js_path,
+		array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-primitives' ),
+		(string) filemtime( RSDSB_PATH . $rsdsb_js_path ),
+		false
 	);
 
-	// Register editor-only CSS
 	wp_register_style(
 		'rsdsb-dashicons-svg-block-editor',
-		RSDSB_URL . $css_rel_path,
+		RSDSB_URL . $rsdsb_css_path,
 		array(),
-		file_exists( $css_abs_path ) ? filemtime( $css_abs_path ) : RSDSB_VERSION
-	);
-
-	// Pass SVG path data to JavaScript (for the picker preview in editor).
-	wp_localize_script(
-		'rsdsb-dashicons-svg-block-editor',
-		'rsdsbDashiconData',
-		array(
-			'paths' => rsdsb_get_dashicon_svg_paths(),
-		)
-	);
-
-	// Set up JavaScript translations.
-	wp_set_script_translations(
-		'rsdsb-dashicons-svg-block-editor',
-		'svg-block-for-dashicon-rotistudio',
-		RSDSB_PATH . 'languages'
+		(string) filemtime( RSDSB_PATH . $rsdsb_css_path )
 	);
 
 	// Register from block.json; keep PHP render for the dynamic frontend output.
@@ -80,257 +62,219 @@ function rsdsb_register_dashicons_svg_block() {
 add_action( 'init', 'rsdsb_register_dashicons_svg_block', 10 );
 
 /**
- * Convert WordPress preset variable to CSS variable format.
+ * Hand the icon paths and the translated strings to the editor script.
  *
- * @param string $value Value that might contain preset variable.
- * @return string Converted value.
+ * Runs only where the block editor loads, so other requests never load or
+ * encode the path data.
+ *
+ * @return void
  */
-function rsdsb_convert_preset_to_css_var( $value ) {
-	// Check if value contains 'var:preset|'.
-	if ( false !== strpos( $value, 'var:preset|' ) ) {
-		// Convert var:preset|spacing|40 to var(--wp--preset--spacing--40)
-		$value = preg_replace_callback(
-			'/var:preset\|([a-z-]+)\|([a-z0-9-]+)/i',
-			function ( $matches ) {
-				return 'var(--wp--preset--' . $matches[1] . '--' . $matches[2] . ')';
-			},
-			$value
-		);
-	}
-	return $value;
+function rsdsb_add_editor_script_data() {
+	wp_add_inline_script(
+		'rsdsb-dashicons-svg-block-editor',
+		'var rsdsbDashiconData = ' . wp_json_encode( array( 'paths' => rsdsb_get_dashicon_svg_paths() ) ) . ';'
+			. 'var rsdsbI18n = ' . wp_json_encode( rsdsb_get_editor_strings() ) . ';',
+		'before'
+	);
+}
+add_action( 'enqueue_block_editor_assets', 'rsdsb_add_editor_script_data', 10 );
+
+/**
+ * Get the translated strings used by the editor script.
+ *
+ * @return array<string,string> String key => translated text.
+ */
+function rsdsb_get_editor_strings() {
+	return array(
+		'searchIcons'      => __( 'Search icons…', 'svg-block-for-dashicon-rotistudio' ),
+		'selectUnit'       => __( 'Select unit', 'svg-block-for-dashicon-rotistudio' ),
+		'noAlignment'      => __( 'No alignment', 'svg-block-for-dashicon-rotistudio' ),
+		'alignLeft'        => __( 'Align left', 'svg-block-for-dashicon-rotistudio' ),
+		'alignCenter'      => __( 'Align center', 'svg-block-for-dashicon-rotistudio' ),
+		'alignRight'       => __( 'Align right', 'svg-block-for-dashicon-rotistudio' ),
+		'dashiconSettings' => __( 'Dashicon settings', 'svg-block-for-dashicon-rotistudio' ),
+		'icon'             => __( 'Icon', 'svg-block-for-dashicon-rotistudio' ),
+		'iconStyles'       => __( 'Icon styles', 'svg-block-for-dashicon-rotistudio' ),
+		'size'             => __( 'Size', 'svg-block-for-dashicon-rotistudio' ),
+		'alignment'        => __( 'Alignment', 'svg-block-for-dashicon-rotistudio' ),
+		'link'             => __( 'Link', 'svg-block-for-dashicon-rotistudio' ),
+		'openInNewTab'     => __( 'Open in new tab', 'svg-block-for-dashicon-rotistudio' ),
+		'markAsNofollow'   => __( 'Mark as nofollow', 'svg-block-for-dashicon-rotistudio' ),
+		'linkSettings'     => __( 'Link settings', 'svg-block-for-dashicon-rotistudio' ),
+		'linkLabel'        => __( 'Link label (aria-label)', 'svg-block-for-dashicon-rotistudio' ),
+		'linkLabelHelp'    => __( 'Descriptive text for screen readers, e.g. "Go to homepage".', 'svg-block-for-dashicon-rotistudio' ),
+	);
 }
 
 /**
- * Render block as inline SVG.
+ * Build the color declaration for the SVG element.
  *
- * @param array    $attributes Block attributes.
- * @param string   $content    Block content.
- * @param WP_Block $block      Block instance.
- * @return string
+ * The text color is repeated on the SVG itself, because inside a link the
+ * icon would otherwise inherit the link color instead of the block color.
+ * The style engine validates the value, so nothing unsafe reaches the output.
+ *
+ * @param array $attributes Block attributes.
+ * @return string CSS declaration such as "color:#ff0000;" or an empty string.
  */
-function rsdsb_render_dashicon_block( $attributes, $content = '', $block = null ) {
-	$icon      = isset( $attributes['icon'] ) ? sanitize_key( $attributes['icon'] ) : 'admin-home';
-	$size      = isset( $attributes['size'] ) ? absint( $attributes['size'] ) : 20;
-	$size_unit = isset( $attributes['sizeUnit'] ) ? sanitize_text_field( $attributes['sizeUnit'] ) : 'px';
-	$align     = isset( $attributes['align'] ) ? sanitize_key( $attributes['align'] ) : 'none';
+function rsdsb_get_svg_color_css( $attributes ) {
+	$rsdsb_color = '';
 
-	// Validate size unit
-	$allowed_units = array( 'px', '%', 'em', 'rem', 'vw', 'vh' );
-	if ( ! in_array( $size_unit, $allowed_units, true ) ) {
-		$size_unit = 'px';
+	if ( isset( $attributes['textColor'] ) && is_string( $attributes['textColor'] ) && '' !== $attributes['textColor'] ) {
+		$rsdsb_color = 'var:preset|color|' . $attributes['textColor'];
+	} elseif ( isset( $attributes['style']['color']['text'] ) && is_string( $attributes['style']['color']['text'] ) ) {
+		$rsdsb_color = $attributes['style']['color']['text'];
 	}
 
-	$svg_paths = rsdsb_get_dashicon_svg_paths();
-	$path_data = isset( $svg_paths[ $icon ] ) ? $svg_paths[ $icon ] : ( $svg_paths['admin-home'] ?? '' );
-
-	if ( empty( $path_data ) ) {
+	if ( '' === $rsdsb_color ) {
 		return '';
 	}
 
-	$size_value = $size . $size_unit;
+	$rsdsb_styles = wp_style_engine_get_styles( array( 'color' => array( 'text' => $rsdsb_color ) ) );
 
-	// SVG styles: only size, display and color.
-	$svg_styles = array(
-		'width'          => $size_value,
-		'height'         => $size_value,
-		'display'        => 'inline-block',
-		'vertical-align' => 'middle',
-	);
+	return isset( $rsdsb_styles['css'] ) ? $rsdsb_styles['css'] : '';
+}
 
-	// Wrapper styles: background, padding, margin, border-radius.
-	$wrapper_styles = array();
+/**
+ * Check whether the block has its own margin on the given side.
+ *
+ * @param array  $attributes Block attributes.
+ * @param string $side       Side name: "left" or "right".
+ * @return bool True when a margin value is set for that side.
+ */
+function rsdsb_has_side_margin( $attributes, $side ) {
+	return isset( $attributes['style']['spacing']['margin'][ $side ] )
+		&& is_string( $attributes['style']['spacing']['margin'][ $side ] )
+		&& '' !== $attributes['style']['spacing']['margin'][ $side ];
+}
 
-	$style = isset( $attributes['style'] ) ? $attributes['style'] : array();
+/**
+ * Wrap the icon markup in a link when the block has a URL.
+ *
+ * @param string $svg_html   Escaped SVG markup.
+ * @param array  $attributes Block attributes.
+ * @param string $icon       Validated icon slug, used for the fallback label.
+ * @return string The SVG markup, linked when a valid URL is set.
+ */
+function rsdsb_wrap_icon_in_link( $svg_html, $attributes, $icon ) {
+	$rsdsb_url = esc_url( $attributes['linkUrl'] );
 
-	// Padding on wrapper.
-	if ( isset( $style['spacing']['padding'] ) ) {
-		$padding = $style['spacing']['padding'];
-		if ( is_array( $padding ) ) {
-			if ( isset( $padding['top'] ) ) {
-				$wrapper_styles['padding-top'] = rsdsb_convert_preset_to_css_var( $padding['top'] );
-			}
-			if ( isset( $padding['right'] ) ) {
-				$wrapper_styles['padding-right'] = rsdsb_convert_preset_to_css_var( $padding['right'] );
-			}
-			if ( isset( $padding['bottom'] ) ) {
-				$wrapper_styles['padding-bottom'] = rsdsb_convert_preset_to_css_var( $padding['bottom'] );
-			}
-			if ( isset( $padding['left'] ) ) {
-				$wrapper_styles['padding-left'] = rsdsb_convert_preset_to_css_var( $padding['left'] );
-			}
-		}
+	if ( '' === $rsdsb_url ) {
+		return $svg_html;
 	}
 
-	// Margin on wrapper.
-	if ( isset( $style['spacing']['margin'] ) ) {
-		$margin = $style['spacing']['margin'];
-		if ( is_array( $margin ) ) {
-			if ( isset( $margin['top'] ) ) {
-				$wrapper_styles['margin-top'] = rsdsb_convert_preset_to_css_var( $margin['top'] );
-			}
-			if ( isset( $margin['right'] ) ) {
-				$wrapper_styles['margin-right'] = rsdsb_convert_preset_to_css_var( $margin['right'] );
-			}
-			if ( isset( $margin['bottom'] ) ) {
-				$wrapper_styles['margin-bottom'] = rsdsb_convert_preset_to_css_var( $margin['bottom'] );
-			}
-			if ( isset( $margin['left'] ) ) {
-				$wrapper_styles['margin-left'] = rsdsb_convert_preset_to_css_var( $margin['left'] );
-			}
-		}
+	$rsdsb_target = sanitize_text_field( $attributes['linkTarget'] );
+	$rsdsb_rel    = sanitize_text_field( $attributes['linkRel'] );
+	$rsdsb_label  = sanitize_text_field( $attributes['linkLabel'] );
+
+	// The SVG is hidden from assistive technology, so the link always needs a name.
+	if ( '' === $rsdsb_label ) {
+		$rsdsb_label = rsdsb_dashicon_label_from_slug( $icon );
 	}
 
-	// Background color on wrapper.
-	if ( isset( $style['color']['background'] ) ) {
-		$wrapper_styles['background-color'] = rsdsb_convert_preset_to_css_var( $style['color']['background'] );
-	} elseif ( isset( $attributes['backgroundColor'] ) ) {
-		$wrapper_styles['background-color'] = 'var(--wp--preset--color--' . $attributes['backgroundColor'] . ')';
+	// Keep "noopener" for hand-edited or older content too.
+	if ( '_blank' === $rsdsb_target && false === strpos( $rsdsb_rel, 'noopener' ) ) {
+		$rsdsb_rel = trim( $rsdsb_rel . ' noopener' );
 	}
 
-	// Gradient background on wrapper.
-	if ( isset( $style['color']['gradient'] ) ) {
-		$wrapper_styles['background'] = $style['color']['gradient'];
-	} elseif ( isset( $attributes['gradient'] ) ) {
-		$wrapper_styles['background'] = 'var(--wp--preset--gradient--' . $attributes['gradient'] . ')';
+	$rsdsb_link_attrs = sprintf( 'href="%s"', $rsdsb_url );
+
+	if ( '' !== $rsdsb_target ) {
+		$rsdsb_link_attrs .= sprintf( ' target="%s"', esc_attr( $rsdsb_target ) );
 	}
 
-	// Text color on SVG (for currentColor).
-	if ( isset( $style['color']['text'] ) ) {
-		$svg_styles['color'] = rsdsb_convert_preset_to_css_var( $style['color']['text'] );
-	} elseif ( isset( $attributes['textColor'] ) ) {
-		$svg_styles['color'] = 'var(--wp--preset--color--' . $attributes['textColor'] . ')';
+	if ( '' !== $rsdsb_rel ) {
+		$rsdsb_link_attrs .= sprintf( ' rel="%s"', esc_attr( $rsdsb_rel ) );
 	}
 
-	// Border radius on wrapper.
-	if ( isset( $style['border']['radius'] ) ) {
-		$border_radius = $style['border']['radius'];
-		if ( is_string( $border_radius ) ) {
-			$wrapper_styles['border-radius'] = rsdsb_convert_preset_to_css_var( $border_radius );
-		} elseif ( is_array( $border_radius ) ) {
-			if ( isset( $border_radius['topLeft'] ) ) {
-				$wrapper_styles['border-top-left-radius'] = rsdsb_convert_preset_to_css_var( $border_radius['topLeft'] );
-			}
-			if ( isset( $border_radius['topRight'] ) ) {
-				$wrapper_styles['border-top-right-radius'] = rsdsb_convert_preset_to_css_var( $border_radius['topRight'] );
-			}
-			if ( isset( $border_radius['bottomLeft'] ) ) {
-				$wrapper_styles['border-bottom-left-radius'] = rsdsb_convert_preset_to_css_var( $border_radius['bottomLeft'] );
-			}
-			if ( isset( $border_radius['bottomRight'] ) ) {
-				$wrapper_styles['border-bottom-right-radius'] = rsdsb_convert_preset_to_css_var( $border_radius['bottomRight'] );
-			}
-		}
+	$rsdsb_link_attrs .= sprintf( ' aria-label="%s"', esc_attr( $rsdsb_label ) );
+
+	return sprintf( '<a %s>%s</a>', $rsdsb_link_attrs, $svg_html );
+}
+
+/**
+ * Render the block as inline SVG.
+ *
+ * Colors, spacing, border radius and the custom class come from core's block
+ * supports through get_block_wrapper_attributes(), which validates the values.
+ *
+ * @param array $attributes Block attributes, with the block.json defaults filled in.
+ * @return string Block markup.
+ */
+function rsdsb_render_dashicon_block( $attributes ) {
+	$rsdsb_paths = rsdsb_get_dashicon_svg_paths();
+	$rsdsb_icon  = sanitize_key( $attributes['icon'] );
+
+	if ( ! isset( $rsdsb_paths[ $rsdsb_icon ] ) ) {
+		$rsdsb_icon = 'admin-home';
 	}
 
-	// Build SVG inline style string.
-	$svg_style_parts = array();
-	foreach ( $svg_styles as $property => $value ) {
-		$svg_style_parts[] = $property . ': ' . $value;
+	// An empty or zero size would hide the icon, so fall back to the default.
+	$rsdsb_size = absint( $attributes['size'] );
+	if ( 0 === $rsdsb_size ) {
+		$rsdsb_size = 20;
 	}
-	$svg_style_string = implode( '; ', $svg_style_parts ) . ';';
 
-	$svg_html = sprintf(
+	$rsdsb_unit = in_array( $attributes['sizeUnit'], array( 'px', '%', 'em', 'rem', 'vw', 'vh' ), true )
+		? $attributes['sizeUnit']
+		: 'px';
+
+	$rsdsb_svg_html = sprintf(
 		'<svg class="rsdsb-svg-dashicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false" style="%s"><path d="%s" fill="currentColor"></path></svg>',
-		esc_attr( $svg_style_string ),
-		esc_attr( $path_data )
+		esc_attr(
+			sprintf(
+				'width: %1$s; height: %1$s; display: inline-block; vertical-align: middle; %2$s',
+				$rsdsb_size . $rsdsb_unit,
+				rsdsb_get_svg_color_css( $attributes )
+			)
+		),
+		esc_attr( $rsdsb_paths[ $rsdsb_icon ] )
 	);
 
-	// Wrap SVG in link if URL is set.
-	$link_url = isset( $attributes['linkUrl'] ) ? esc_url( $attributes['linkUrl'] ) : '';
+	$rsdsb_icon_html = rsdsb_wrap_icon_in_link( $rsdsb_svg_html, $attributes, $rsdsb_icon );
 
-	if ( $link_url ) {
-		$link_target = isset( $attributes['linkTarget'] ) ? sanitize_text_field( $attributes['linkTarget'] ) : '';
-		$link_rel    = isset( $attributes['linkRel'] ) ? sanitize_text_field( $attributes['linkRel'] ) : '';
-		$link_label  = isset( $attributes['linkLabel'] ) ? sanitize_text_field( $attributes['linkLabel'] ) : '';
+	// Inner box: carries the block supports (colors, spacing, radius, custom class).
+	$rsdsb_box_style = 'width: fit-content; height: fit-content; line-height: 0;';
 
-		$link_attrs = sprintf( 'href="%s"', $link_url );
+	// Align the box inside the full-width outer wrapper with auto margins,
+	// unless the block has its own margin on that side.
+	$rsdsb_auto_sides = array(
+		'center' => array( 'left', 'right' ),
+		'right'  => array( 'left' ),
+	);
 
-		if ( $link_target ) {
-			$link_attrs .= sprintf( ' target="%s"', esc_attr( $link_target ) );
+	if ( isset( $rsdsb_auto_sides[ $attributes['align'] ] ) ) {
+		foreach ( $rsdsb_auto_sides[ $attributes['align'] ] as $rsdsb_side ) {
+			if ( ! rsdsb_has_side_margin( $attributes, $rsdsb_side ) ) {
+				$rsdsb_box_style .= ' margin-' . $rsdsb_side . ': auto;';
+			}
 		}
-
-		$rel_parts = array();
-		if ( $link_rel ) {
-			$rel_parts[] = $link_rel;
-		}
-		if ( '_blank' === $link_target && false === strpos( $link_rel, 'noopener' ) ) {
-			$rel_parts[] = 'noopener';
-		}
-		if ( ! empty( $rel_parts ) ) {
-			$link_attrs .= sprintf( ' rel="%s"', esc_attr( implode( ' ', $rel_parts ) ) );
-		}
-
-		if ( $link_label ) {
-			$link_attrs .= sprintf( ' aria-label="%s"', esc_attr( $link_label ) );
-		}
-
-		$icon_html = sprintf( '<a %s>%s</a>', $link_attrs, $svg_html );
-	} else {
-		$icon_html = $svg_html;
 	}
 
-	// Build wrapper classes.
-	$wrapper_classes = array( 'wp-block-rsdsb-dashicon' );
+	// Without a link the icon is decorative.
+	$rsdsb_aria = $rsdsb_icon_html === $rsdsb_svg_html ? ' aria-hidden="true"' : '';
 
-	if ( 'center' === $align ) {
-		$wrapper_classes[] = 'aligncenter';
-	} elseif ( 'left' === $align ) {
-		$wrapper_classes[] = 'alignleft';
-	} elseif ( 'right' === $align ) {
-		$wrapper_classes[] = 'alignright';
-	}
-
-	$wrapper_class_string = implode( ' ', $wrapper_classes );
-
-	// Wrapper base styles.
-	$wrapper_styles['width']       = 'fit-content';
-	$wrapper_styles['height']      = 'fit-content';
-	$wrapper_styles['line-height'] = '0';
-
-	if ( 'center' === $align ) {
-		$wrapper_styles['margin-right'] = isset( $wrapper_styles['margin-right'] ) ? $wrapper_styles['margin-right'] : 'auto';
-		$wrapper_styles['margin-left']  = isset( $wrapper_styles['margin-left'] ) ? $wrapper_styles['margin-left'] : 'auto';
-	}
-
-	$wrapper_style_parts = array();
-	foreach ( $wrapper_styles as $property => $value ) {
-		$wrapper_style_parts[] = $property . ': ' . $value;
-	}
-	$wrapper_style_string = implode( '; ', $wrapper_style_parts ) . ';';
-
-	$wrapper_aria = $link_url ? '' : ' aria-hidden="true"';
-
+	// The outer wrapper is a plain block-level element, so the theme layout places
+	// it in the content column like any other block. get_block_wrapper_attributes()
+	// returns escaped attributes.
 	return sprintf(
-		'<div class="%s" role="presentation"%s style="%s">%s</div>',
-		esc_attr( $wrapper_class_string ),
-		$wrapper_aria,
-		esc_attr( $wrapper_style_string ),
-		$icon_html
+		'<div class="rsdsb-dashicon-wrapper"%s><div %s>%s</div></div>',
+		$rsdsb_aria,
+		get_block_wrapper_attributes( array( 'style' => $rsdsb_box_style ) ),
+		$rsdsb_icon_html
 	);
 }
 
 /**
  * Load Dashicon SVG path data.
  *
- * @return array<string,string> Icon name => SVG path data
+ * @return array<string,string> Icon name => SVG path data.
  */
 function rsdsb_get_dashicon_svg_paths() {
-	static $paths = null;
+	static $rsdsb_paths = null;
 
-	if ( null !== $paths ) {
-		return $paths;
+	if ( null === $rsdsb_paths ) {
+		$rsdsb_paths = require RSDSB_PATH . 'assets/dashicon-paths.php';
 	}
 
-	$paths_file = RSDSB_PATH . 'assets/dashicon-paths.php';
-
-	if ( file_exists( $paths_file ) ) {
-		$loaded = require $paths_file;
-		$paths  = is_array( $loaded ) ? $loaded : array();
-	} else {
-		$paths = array(
-			'admin-home' => 'M16 8.5l1.53 1.53l-1.06 1.06L10 4.62l-6.47 6.47l-1.06-1.06L10 2.5l4 4v-2h2v4zm-6-2.46l6 5.99V18H4v-5.97zM12 17v-5H8v5h4z',
-		);
-	}
-
-	return $paths;
+	return $rsdsb_paths;
 }
