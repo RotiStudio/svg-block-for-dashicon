@@ -13,7 +13,7 @@ Adds a native Gutenberg block for inserting 334 WordPress Dashicons as inline SV
 
 == Description ==
 
-Hungarian: [Magyar nyelvű bővítmény leírás](https://rotistudio.hu/bovitmenyek/dashicon-svg-block/) 
+Hungarian: [Magyar nyelvű bővítmény leírás](https://rotistudio.hu/bovitmenyek/dashicon-svg-block/)
 
 This plugin adds a Gutenberg block that lets you pick a Dashicon and render it on the frontend as an inline SVG. The icons are lightweight, scalable, and fully customizable, making them ideal for modern WordPress block-based sites.
 
@@ -90,7 +90,7 @@ Yes. You can customize icon size, color, background color, border, border radius
 
 The WordPress block editor may show a contrast warning when comparing the icon’s text color to the page background. This warning can be safely ignored because it checks an incorrect color combination.
 
-**What the editor checks:** Text color vs. page background color  
+**What the editor checks:** Text color vs. page background color
 **What matters on the frontend:** Text color vs. icon background color (applied to the SVG element)
 
 On the frontend, all colors (text, background, padding, margin) are correctly applied directly to the SVG element, ensuring proper contrast ratios where they actually matter.
