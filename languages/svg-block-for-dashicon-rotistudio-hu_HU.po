@@ -1,8 +1,8 @@
-# Translation of SVG Block for Dashicons in Hungarian
+# Translation of SVG Block for Dashicons by RotiStudio in Hungarian
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SVG Block for Dashicons 1.5.0\n"
+"Project-Id-Version: SVG Block for Dashicons by RotiStudio 1.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/svg-block-for-dashicon-rotistudio\n"
 "Last-Translator: RotiStudio\n"
 "Language-Team: Hungarian\n"
@@ -15,59 +15,59 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.9\n"
 
-#: svg-block-for-dashicon-rotistudio.php:89
+#: svg-block-for-dashicon-rotistudio.php:94
 msgid "Search icons…"
 msgstr "Ikonok keresése…"
 
-#: svg-block-for-dashicon-rotistudio.php:90
+#: svg-block-for-dashicon-rotistudio.php:95
 msgid "Select unit"
 msgstr "Válassz mértékegységet"
 
-#: svg-block-for-dashicon-rotistudio.php:91
+#: svg-block-for-dashicon-rotistudio.php:96
 msgid "No alignment"
 msgstr "Nincs igazítás"
 
-#: svg-block-for-dashicon-rotistudio.php:92
+#: svg-block-for-dashicon-rotistudio.php:97
 msgid "Align left"
 msgstr "Balra igazítás"
 
-#: svg-block-for-dashicon-rotistudio.php:93
+#: svg-block-for-dashicon-rotistudio.php:98
 msgid "Align center"
 msgstr "Középre igazítás"
 
-#: svg-block-for-dashicon-rotistudio.php:94
+#: svg-block-for-dashicon-rotistudio.php:99
 msgid "Align right"
 msgstr "Jobbra igazítás"
 
-#: svg-block-for-dashicon-rotistudio.php:95
+#: svg-block-for-dashicon-rotistudio.php:100
 msgid "Dashicon settings"
 msgstr "Dashicon beállítások"
 
-#: svg-block-for-dashicon-rotistudio.php:96
+#: svg-block-for-dashicon-rotistudio.php:101
 msgid "Icon"
 msgstr "Ikon"
 
-#: svg-block-for-dashicon-rotistudio.php:97
+#: svg-block-for-dashicon-rotistudio.php:102
 msgid "Icon styles"
 msgstr "Ikon stílusok"
 
-#: svg-block-for-dashicon-rotistudio.php:98
+#: svg-block-for-dashicon-rotistudio.php:103
 msgid "Size"
 msgstr "Méret"
 
-#: svg-block-for-dashicon-rotistudio.php:99
+#: svg-block-for-dashicon-rotistudio.php:104
 msgid "Alignment"
 msgstr "Igazítás"
 
-#: svg-block-for-dashicon-rotistudio.php:103
+#: svg-block-for-dashicon-rotistudio.php:108
 msgid "Link settings"
 msgstr "Hivatkozás beállítások"
 
-#: svg-block-for-dashicon-rotistudio.php:104
+#: svg-block-for-dashicon-rotistudio.php:109
 msgid "Link label (aria-label)"
 msgstr "Hivatkozás címke (aria-label)"
 
-#: svg-block-for-dashicon-rotistudio.php:105
+#: svg-block-for-dashicon-rotistudio.php:110
 msgid "Descriptive text for screen readers, e.g. \"Go to homepage\"."
 msgstr "Leíró szöveg képernyőolvasók számára, pl. „Ugrás a főoldalra”."
 
@@ -78,11 +78,6 @@ msgstr "Dashicons"
 #: includes/icon-registration.php:48
 msgid "WordPress Dashicons as SVG, provided by SVG Block for Dashicons."
 msgstr "WordPress Dashicon ikonok SVG formátumban, az SVG Block for Dashicons bővítménytől."
-
-#. Plugin Name of the plugin
-#: svg-block-for-dashicon-rotistudio.php
-msgid "SVG Block for Dashicons"
-msgstr "SVG Block for Dashicons"
 
 #. Plugin URI of the plugin
 #: svg-block-for-dashicon-rotistudio.php
@@ -104,15 +99,15 @@ msgstr "RotiStudio - Rottenbacher Tamás"
 msgid "https://rotistudio.hu"
 msgstr "https://rotistudio.hu"
 
-#: svg-block-for-dashicon-rotistudio.php:100
+#: svg-block-for-dashicon-rotistudio.php:105
 msgid "Link"
 msgstr "Hivatkozás"
 
-#: svg-block-for-dashicon-rotistudio.php:101
+#: svg-block-for-dashicon-rotistudio.php:106
 msgid "Open in new tab"
 msgstr "Megnyitás új lapon"
 
-#: svg-block-for-dashicon-rotistudio.php:102
+#: svg-block-for-dashicon-rotistudio.php:107
 msgid "Mark as nofollow"
 msgstr "Megjelölés nofollow-ként"
 
@@ -140,3 +135,8 @@ msgstr "dashikon"
 msgctxt "block keyword"
 msgid "svg"
 msgstr "svg"
+
+#. Plugin Name of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "SVG Block for Dashicons by RotiStudio"
+msgstr "SVG Block for Dashicons by RotiStudio"

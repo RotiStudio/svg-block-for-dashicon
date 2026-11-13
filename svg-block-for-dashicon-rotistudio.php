@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: SVG Block for Dashicons
+ * Plugin Name: SVG Block for Dashicons by RotiStudio
  * Plugin URI: https://rotistudio.hu/bovitmenyek/dashicon-svg-block/
  * Description: Adds a native Gutenberg block for inserting 334 WordPress Dashicons as inline SVG - fast, lightweight, and fully customizable.
  * Version: 1.5.0
