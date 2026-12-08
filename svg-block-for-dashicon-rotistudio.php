@@ -76,9 +76,10 @@ function rsdsb_add_editor_script_data() {
 			array(
 				'paths'   => rsdsb_get_dashicon_svg_paths(),
 				'aliases' => rsdsb_get_dashicon_aliases(),
-			)
+			),
+			JSON_HEX_TAG | JSON_HEX_AMP
 		) . ';'
-			. 'var rsdsbI18n = ' . wp_json_encode( rsdsb_get_editor_strings() ) . ';',
+			. 'var rsdsbI18n = ' . wp_json_encode( rsdsb_get_editor_strings(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
 		'before'
 	);
 }
@@ -161,13 +162,16 @@ function rsdsb_has_side_margin( $attributes, $side ) {
  * @return string The SVG markup, linked when a valid URL is set.
  */
 function rsdsb_wrap_icon_in_link( $svg_html, $attributes, $icon ) {
-	$rsdsb_url = esc_url( $attributes['linkUrl'] );
+	$rsdsb_url = esc_url( $attributes['linkUrl'], array( 'http', 'https', 'mailto', 'tel' ) );
 
 	if ( '' === $rsdsb_url ) {
 		return $svg_html;
 	}
 
-	$rsdsb_target = sanitize_text_field( $attributes['linkTarget'] );
+	// Only the browsing context keywords of HTML; anything else drops the target.
+	$rsdsb_target = in_array( $attributes['linkTarget'], array( '_blank', '_self', '_parent', '_top' ), true )
+		? $attributes['linkTarget']
+		: '';
 	$rsdsb_rel    = sanitize_text_field( $attributes['linkRel'] );
 	$rsdsb_label  = sanitize_text_field( $attributes['linkLabel'] );
 
@@ -213,15 +217,18 @@ function rsdsb_render_dashicon_block( $attributes ) {
 		$rsdsb_icon = 'admin-home';
 	}
 
+	$rsdsb_unit = in_array( $attributes['sizeUnit'], array( 'px', '%', 'em', 'rem', 'vw', 'vh' ), true )
+		? $attributes['sizeUnit']
+		: 'px';
+
 	// An empty or zero size would hide the icon, so fall back to the default.
 	$rsdsb_size = absint( $attributes['size'] );
 	if ( 0 === $rsdsb_size ) {
 		$rsdsb_size = 20;
 	}
 
-	$rsdsb_unit = in_array( $attributes['sizeUnit'], array( 'px', '%', 'em', 'rem', 'vw', 'vh' ), true )
-		? $attributes['sizeUnit']
-		: 'px';
+	// Keep the size in a sane range: 5-9999 px, 1-9999 in the other units.
+	$rsdsb_size = min( 9999, max( 'px' === $rsdsb_unit ? 5 : 1, $rsdsb_size ) );
 
 	$rsdsb_svg_html = sprintf(
 		'<svg class="rsdsb-svg-dashicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false" style="%s"><path d="%s" fill="currentColor"></path></svg>',

@@ -51,6 +51,7 @@
 
 	const DEFAULT_ICON = 'admin-home';
 	const DEFAULT_SIZE = 20;
+	const MAX_SIZE = 9999;
 	const SIZE_UNITS = [ 'px', '%', 'em', 'rem', 'vw', 'vh' ];
 
 	const linkIcon = el(
@@ -80,10 +81,27 @@
 		'borderBottomRightRadius',
 	];
 
-	// Same rule as the PHP render: a whole number of at least 1, otherwise the default.
-	function normalizeSize( value ) {
-		const size = Math.abs( parseInt( value, 10 ) );
-		return size >= 1 ? size : DEFAULT_SIZE;
+	// Same rule as the PHP render: a whole number, otherwise the default,
+	// kept between 5 and 9999 for px and between 1 and 9999 for the other units.
+	function normalizeSize( value, unit ) {
+		const size = Math.abs( parseInt( value, 10 ) ) || DEFAULT_SIZE;
+		return Math.min( MAX_SIZE, Math.max( minSize( unit ), size ) );
+	}
+
+	function minSize( unit ) {
+		return 'px' === ( unit || 'px' ) ? 5 : 1;
+	}
+
+	// Only these link schemes are kept; relative links have no scheme at all.
+	function isAllowedUrl( url ) {
+		const scheme = /^([a-z][a-z0-9+.-]*):/i.exec( url );
+		return (
+			! scheme ||
+			-1 !==
+				[ 'http', 'https', 'mailto', 'tel' ].indexOf(
+					scheme[ 1 ].toLowerCase()
+				)
+		);
 	}
 
 	// Preset slugs end up in a CSS variable name, so keep only safe characters.
@@ -199,10 +217,27 @@
 	// Size control with a range slider, a number field and a unit selector.
 	function SizeUnitControl( props ) {
 		const { label, value, unit, onChangeValue, onChangeUnit } = props;
-		const size = normalizeSize( value );
+		const size = normalizeSize( value, unit );
+		// What the number field shows while it is being typed in (null: the saved size).
+		const [ draft, setDraft ] = useState( null );
 
 		function onChangeSize( event ) {
-			onChangeValue( normalizeSize( event.target.value ) );
+			onChangeValue( normalizeSize( event.target.value, unit ) );
+		}
+
+		// While typing, keep the raw text so the field can be emptied and "12" typed in px;
+		// the range is applied when the field loses focus.
+		function onTypeSize( event ) {
+			const typed = Math.abs( parseInt( event.target.value, 10 ) );
+			setDraft( event.target.value );
+			if ( typed ) {
+				onChangeValue( Math.min( MAX_SIZE, typed ) );
+			}
+		}
+
+		function onBlurSize() {
+			setDraft( null );
+			onChangeValue( size );
 		}
 
 		return el(
@@ -214,7 +249,7 @@
 				'aria-label': label,
 				value: size,
 				onChange: onChangeSize,
-				min: 1,
+				min: minSize( unit ),
 				max: 200,
 				step: 1,
 			} ),
@@ -225,9 +260,11 @@
 					type: 'number',
 					className: 'rsdsb-size-control__number',
 					'aria-label': label,
-					value: size,
-					onChange: onChangeSize,
-					min: 1,
+					value: null !== draft ? draft : size,
+					onChange: onTypeSize,
+					onBlur: onBlurSize,
+					min: minSize( unit ),
+					max: MAX_SIZE,
 					step: 1,
 				} ),
 				el(
@@ -375,7 +412,8 @@
 			}
 
 			const sizeValue =
-				normalizeSize( attributes.size ) + ( attributes.sizeUnit || 'px' );
+				normalizeSize( attributes.size, attributes.sizeUnit ) +
+				( attributes.sizeUnit || 'px' );
 
 			return el(
 				Fragment,
@@ -426,6 +464,9 @@
 								},
 							],
 							onChange( nextValue ) {
+								if ( ! isAllowedUrl( nextValue.url || '' ) ) {
+									return;
+								}
 								const relParts = [];
 								if ( nextValue.opensInNewTab ) {
 									relParts.push( 'noopener' );
