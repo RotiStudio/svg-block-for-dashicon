@@ -2,94 +2,74 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SVG Block for Dashicons by RotiStudio 1.4.0\n"
+"Project-Id-Version: SVG Block for Dashicons by RotiStudio 1.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/svg-block-for-dashicon-rotistudio\n"
-"POT-Creation-Date: 2026-02-15 13:00:00+00:00\n"
-"PO-Revision-Date: 2026-08-20 15:42+0200\n"
-"Last-Translator: RotiSoft\n"
+"Last-Translator: RotiStudio\n"
 "Language-Team: Hungarian\n"
-"Language: hu_HU\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-13T19:59:09+00:00\n"
+"PO-Revision-Date: 2026-11-13 21:00+0100\n"
+"Language: hu_HU\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.9\n"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:94
 msgid "Search icons…"
 msgstr "Ikonok keresése…"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:95
 msgid "Select unit"
 msgstr "Válassz mértékegységet"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:96
 msgid "No alignment"
 msgstr "Nincs igazítás"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:97
 msgid "Align left"
 msgstr "Balra igazítás"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:98
 msgid "Align center"
 msgstr "Középre igazítás"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:99
 msgid "Align right"
 msgstr "Jobbra igazítás"
 
-#: assets/js/dashicon-block.js:1
-msgid "SVG block for Dashicon"
-msgstr "SVG blokk Dashiconhoz"
-
-#: assets/js/dashicon-block.js:1
-msgid "Insert a WordPress Dashicon rendered as inline SVG."
-msgstr "WordPress Dashicon ikon beszúrása inline SVG formátumban."
-
-#: assets/js/dashicon-block.js:1
-msgid "icon"
-msgstr "ikon"
-
-#: assets/js/dashicon-block.js:1
-msgid "dashicon"
-msgstr "dashikon"
-
-#: assets/js/dashicon-block.js:1
-msgid "svg"
-msgstr "svg"
-
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:100
 msgid "Dashicon settings"
 msgstr "Dashicon beállítások"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:101
 msgid "Icon"
 msgstr "Ikon"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:102
 msgid "Icon styles"
 msgstr "Ikon stílusok"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:103
 msgid "Size"
 msgstr "Méret"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:104
 msgid "Alignment"
 msgstr "Igazítás"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:108
 msgid "Link settings"
 msgstr "Hivatkozás beállítások"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:109
 msgid "Link label (aria-label)"
 msgstr "Hivatkozás címke (aria-label)"
 
-#: assets/js/dashicon-block.js:1
+#: svg-block-for-dashicon-rotistudio.php:110
 msgid "Descriptive text for screen readers, e.g. \"Go to homepage\"."
-msgstr "Leíró szöveg képernyőolvasók számára, pl. Ugrás a főoldalra."
+msgstr "Leíró szöveg képernyőolvasók számára, pl. „Ugrás a főoldalra”."
 
 #: includes/icon-registration.php:47
 msgid "Dashicons"
@@ -98,3 +78,65 @@ msgstr "Dashicons"
 #: includes/icon-registration.php:48
 msgid "WordPress Dashicons as SVG, provided by SVG Block for Dashicons."
 msgstr "WordPress Dashicon ikonok SVG formátumban, az SVG Block for Dashicons bővítménytől."
+
+#. Plugin URI of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "https://rotistudio.hu/bovitmenyek/dashicon-svg-block/"
+msgstr "https://rotistudio.hu/bovitmenyek/dashicon-svg-block/"
+
+#. Description of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "Adds a native Gutenberg block for inserting 334 WordPress Dashicons as inline SVG - fast, lightweight, and fully customizable."
+msgstr "Natív Gutenberg blokk 334 WordPress Dashicon ikon beszúrásához inline SVG formátumban - gyors, könnyű és teljesen testreszabható."
+
+#. Author of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "RotiStudio - Tamas Rottenbacher"
+msgstr "RotiStudio - Rottenbacher Tamás"
+
+#. Author URI of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "https://rotistudio.hu"
+msgstr "https://rotistudio.hu"
+
+#: svg-block-for-dashicon-rotistudio.php:105
+msgid "Link"
+msgstr "Hivatkozás"
+
+#: svg-block-for-dashicon-rotistudio.php:106
+msgid "Open in new tab"
+msgstr "Megnyitás új lapon"
+
+#: svg-block-for-dashicon-rotistudio.php:107
+msgid "Mark as nofollow"
+msgstr "Megjelölés nofollow-ként"
+
+#: block.json
+msgctxt "block title"
+msgid "SVG block for Dashicon"
+msgstr "SVG blokk Dashiconhoz"
+
+#: block.json
+msgctxt "block description"
+msgid "Insert a WordPress Dashicon rendered as inline SVG."
+msgstr "WordPress Dashicon ikon beszúrása inline SVG formátumban."
+
+#: block.json
+msgctxt "block keyword"
+msgid "icon"
+msgstr "ikon"
+
+#: block.json
+msgctxt "block keyword"
+msgid "dashicon"
+msgstr "dashikon"
+
+#: block.json
+msgctxt "block keyword"
+msgid "svg"
+msgstr "svg"
+
+#. Plugin Name of the plugin
+#: svg-block-for-dashicon-rotistudio.php
+msgid "SVG Block for Dashicons by RotiStudio"
+msgstr "SVG Block for Dashicons by RotiStudio"
