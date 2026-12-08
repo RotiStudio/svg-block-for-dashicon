@@ -2,12 +2,12 @@
 Contributors: rtomo, rotistudio
 Tags: dashicons, svg, gutenberg, block, icons
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Donate link: https://rotistudio.hu/kapcsolat/
+Donate link: https://rotistudio.com/contact/
 
 Adds a native Gutenberg block for inserting 334 WordPress Dashicons as inline SVG - fast, lightweight, and fully customizable.
 
@@ -52,8 +52,9 @@ The Dashicons picker block uses a fast, familiar UI. Simple and consistent to us
 **In your own language**
 The plugin can be easily and quickly translated on the official translate.wordpress.org platform, making it even easier to use in your own language.
 
-Do you have other plugins? Yes, check my plugins website: [rotistudio.com](https://rotistudio.com/)
-Where can we learn more about your work? Check my personal website there: [rottenbacher.hu](https://rottenbacher.hu/)
+Looking for more plugins? See [rotistudio.com](https://rotistudio.com/).
+Want to learn more about my work? Visit my personal website: [rottenbacher.hu](https://rottenbacher.hu/).
+Development / source code: [GitHub repository](https://github.com/RotiStudio/svg-block-for-dashicon)
 
 == Installation ==
 
@@ -126,6 +127,8 @@ Security and alignment fixes. Left and right aligned icons no longer float, so c
 * Your "Additional CSS class(es)" and the color classes (has-text-color, has-background) now show up on the frontend.
 * A linked icon always gets a name for screen readers (aria-label), and you can type it right in the link popup.
 * An empty or zero size no longer makes the icon disappear.
+* Icon size stays in a sensible range: 5-9999 px, or 1-9999 in em, rem, %, vw and vh.
+* Icon links accept only http(s), mailto and tel addresses (plus relative links), and the link target only the standard HTML values (_blank, _self, _parent, _top).
 * The block name, description and search keywords are translated again.
 * The icon search also finds seven icons by their second WordPress name (for example `post-trash` finds `trash`, `format-links` finds `admin-links`). Existing icon names did not change, so nothing moves on your pages.
 * Lighter: the icon data loads only in the block editor, not on every page view. The icon picker is snappier too.
